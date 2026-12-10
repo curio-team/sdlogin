@@ -126,7 +126,8 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($audit->new_values as $field => $value)
-                                        @php $changed = isset($audit->old_values[$field]) && $audit->old_values[$field] !== $value; @endphp
+                                        {{-- Updated audits only record changed attributes, which is also how redacted values (identical on both sides) still show as changed. --}}
+                                        @php $changed = array_key_exists($field, $audit->old_values ?? []); @endphp
                                         <tr class="{{ $changed ? 'table-warning' : '' }}">
                                             <td><code>{{ $field }}</code></td>
                                             <td>

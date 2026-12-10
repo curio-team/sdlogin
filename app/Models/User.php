@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Auditing\SecretRedactor;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -21,9 +22,19 @@ class User extends Authenticatable implements OAuthenticatable, Auditable
 
     public $incrementing = false;
 
+    /**
+     * Note: this replaces (not merges with) the global 'audit.exclude' list.
+     */
     protected array $auditExclude = [
         'password_force_change',
         'remember_token',
+    ];
+
+    /**
+     * Password changes are still audited, but the hash itself is never stored in the audit.
+     */
+    protected array $attributeModifiers = [
+        'password' => SecretRedactor::class,
     ];
 
     /**
